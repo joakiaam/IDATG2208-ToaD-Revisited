@@ -1,13 +1,11 @@
 #!/usr/bin/env bash
-# Recreate the whole ToaD experiment (IDATG2208 portfolio, paper 2) from a fresh clone.
+# Reproduce the ToaD experiment results (IDATG2208 portfolio, paper 2).
 #
-#   1. setup.sh        builds the authors' LightGBM fork and installs it into .venv
-#   2. python/data.py  downloads both datasets into data/raw/
-#   3. nbconvert       runs ToaD.ipynb, then book_recipe.ipynb (it reads ToaD.ipynb's results)
+#   1. python/data.py  downloads both datasets into data/raw/
+#   2. nbconvert       runs ToaD.ipynb, then book_recipe.ipynb (it reads ToaD.ipynb's results)
 #
-# Usage:   bash reproduce.sh              # setup + data + both notebooks
-#          bash reproduce.sh --skip-setup # reuse an existing .venv
-# Needs:   git, uv, cmake, a C++ compiler (see setup.sh)
+# Usage:   bash reproduce.sh
+# Needs:   an environment built by setup.sh (or use setup_and_reproduce.sh to do both)
 #
 # The notebooks are executed in place, so their saved outputs are replaced.
 # Trained models are cached in results/cache/, so an interrupted run resumes.
@@ -23,11 +21,6 @@ NOTEBOOKS=(notebooks/ToaD.ipynb notebooks/book_recipe.ipynb)  # order matters
 step() { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
 
 cd "$REPO_ROOT"
-
-if [[ "${1:-}" != "--skip-setup" ]]; then
-    step "Setting up the environment (setup.sh)"
-    bash "$REPO_ROOT/setup.sh"
-fi
 
 step "Downloading the datasets"
 uv run python python/data.py
